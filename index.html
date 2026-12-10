@@ -26,6 +26,8 @@
     <button id="btn-login" class="login-btn" type="button" data-i18n="login" disabled>Zaloguj</button>
     <button id="btn-delete-user" class="login-delete" type="button" data-i18n="deleteUser" disabled>Usuń użytkownika</button>
     <button id="btn-edit-mode" class="login-updates" type="button" data-i18n="editModeBtn" disabled>✏️ Tryb edycji</button>
+    <!-- Ustawienia głosu tylko przed zalogowaniem – dla użytkownika wybranego na liście -->
+    <button id="btn-settings" class="login-updates" type="button" data-i18n="settingsBtn" disabled>⚙️ Ustawienia głosu</button>
     <button id="btn-kiosk" class="login-updates" type="button" hidden>🔒 Tryb kiosku</button>
     <button id="btn-kiosk-release" class="login-updates" type="button" hidden>Zwolnij telefon z kiosku</button>
     <button id="btn-check-updates" class="login-updates" type="button" data-i18n="updatesBtn">🔄 Sprawdź aktualizacje</button>
@@ -160,10 +162,6 @@
   </div>
 
   <main id="list" class="list" aria-live="polite"></main>
-
-  <div id="settings-wrap" class="settings-wrap" hidden>
-    <button id="btn-settings" class="settings-btn" type="button" data-i18n="settingsBtn">⚙️ Ustawienia głosu</button>
-  </div>
 
   <dialog id="settings" class="settings">
     <form method="dialog" class="settings-inner">

@@ -196,7 +196,6 @@
     stripPlay: document.getElementById('strip-play'),
     stripLeft: document.getElementById('strip-left'),
     stripRight: document.getElementById('strip-right'),
-    settingsWrap: document.getElementById('settings-wrap'),
     settingsBtn: document.getElementById('btn-settings'),
     dialog: document.getElementById('settings'),
     voiceList: document.getElementById('voice-list'),
@@ -729,7 +728,6 @@
     var isHome = state.screen === 'home';
     el.back.disabled = isHome;
     el.home.disabled = isHome;
-    el.settingsWrap.hidden = !isHome || !vocab;
     if (isHome && hl !== null) { hl = null; renderStrip(false); } // na ekranie startowym nic nie jest podświetlone
     el.langWrap.hidden = !isHome;
     if (isHome && remoteDictPending) setTimeout(applyPendingDict, 0); // nowy słownik z internetu czekał na ekran startowy
@@ -967,7 +965,18 @@
     lsSet(LS_PITCH, String(v / 100));
   });
 
+  // Ustawienia głosu otwiera się tylko z ekranu logowania: na czas okna ustawień „wybrany użytkownik”
+  // staje się bieżącym (jego głos, tempo i język), a po zamknięciu wracamy do stanu wylogowanego.
+  var settingsLoggedOut = null;
   el.settingsBtn.addEventListener('click', function () {
+    if (!currentUser) {
+      var u = userById(el.userSelect.value);
+      if (!u) return;
+      settingsLoggedOut = { lang: lang };
+      currentUser = u;
+      lang = LANGS[lsGet(LS_LANG)] ? lsGet(LS_LANG) : 'pl';
+      applyUi();
+    }
     refreshVoices();
     renderVoiceList();
     syncRate();
@@ -978,7 +987,16 @@
     } catch (e) { el.dialog.setAttribute('open', ''); }
   });
 
-  el.dialog.addEventListener('close', function () { el.dialog.removeAttribute('open'); });
+  el.dialog.addEventListener('close', function () {
+    el.dialog.removeAttribute('open');
+    if (settingsLoggedOut) {
+      try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) { /* ignoruj */ }
+      currentUser = null;
+      lang = settingsLoggedOut.lang;
+      settingsLoggedOut = null;
+      applyUi();
+    }
+  });
   // Fallback zamykania dla przeglądarek bez <dialog>.
   el.dialog.querySelector('.close').addEventListener('click', function (e) {
     if (typeof el.dialog.close !== 'function') { e.preventDefault(); el.dialog.removeAttribute('open'); }
@@ -1568,6 +1586,7 @@
     el.loginBtn.disabled = !userById(el.userSelect.value);
     el.deleteBtn.disabled = el.loginBtn.disabled;
     el.editModeBtn.disabled = el.loginBtn.disabled;
+    el.settingsBtn.disabled = el.loginBtn.disabled;
   }
 
   var selectedBeforeAdd = '';
@@ -1578,6 +1597,7 @@
     el.loginBtn.disabled = !userById(el.userSelect.value);
     el.deleteBtn.disabled = el.loginBtn.disabled;
     el.editModeBtn.disabled = el.loginBtn.disabled;
+    el.settingsBtn.disabled = el.loginBtn.disabled;
   });
 
   function openAddUser() {
