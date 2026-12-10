@@ -60,7 +60,9 @@
       <h2 id="code-title">Wylogowanie</h2>
       <p id="code-instr" class="logout-instr">Aby się wylogować, wpisz cyframi liczbę:</p>
       <div id="logout-code" class="logout-code words">sto</div>
-      <input id="logout-input" class="name-input code-input" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" autocorrect="off" spellcheck="false">
+      <input id="logout-input" class="name-input code-input" type="text" inputmode="none" readonly disabled maxlength="3" autocomplete="off">
+      <!-- własna klawiatura z samymi cyframi (systemowa się nie otwiera) -->
+      <div id="code-keypad" class="code-keypad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><span></span><button type="button" data-digit="0">0</button><button type="button" data-digit="back" aria-label="Usuń">⌫</button></div>
       <p id="logout-error" class="form-error" hidden></p>
       <button id="btn-logout-confirm" class="dlg-btn danger" type="submit">Wyloguj</button>
       <button id="btn-logout-cancel" class="big-back" type="button" data-i18n="undo">Cofnij</button>

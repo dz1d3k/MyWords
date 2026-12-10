@@ -1798,12 +1798,20 @@
     el.logoutInput.value = '';
     el.logoutErr.hidden = true;
     openDialog(el.logoutDialog);
+    el.logoutInput.blur(); // bez fokusu w polu – systemowa klawiatura się nie otwiera, cyfry z naszej klawiatury
   }
   el.logout.addEventListener('click', function () {
     askCode(ui('logoutTitle'), ui('logoutInstr'), ui('logout'), logout);
   });
   el.logoutInput.addEventListener('input', function () {
     el.logoutInput.value = el.logoutInput.value.replace(/\D/g, '').slice(0, 3);
+    el.logoutErr.hidden = true;
+  });
+  document.getElementById('code-keypad').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-digit]');
+    if (!b) return;
+    var d = b.getAttribute('data-digit'), v = el.logoutInput.value;
+    el.logoutInput.value = d === 'back' ? v.slice(0, -1) : (v + d).slice(0, 3);
     el.logoutErr.hidden = true;
   });
   el.logoutCancel.addEventListener('click', function () { codeOnOk = null; closeDialog(el.logoutDialog); });

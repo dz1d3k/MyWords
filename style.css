@@ -616,7 +616,11 @@ body.logged-out #settings-wrap { display: none !important; }
   border-radius: 16px;
   background: var(--btn-bg);
 }
-.code-input { text-align: center; font-size: 34px; letter-spacing: 6px; }
+.code-input { text-align: center; font-size: 34px; letter-spacing: 6px; caret-color: transparent; }
+.code-input:disabled { opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; }
+.code-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.code-keypad button { font-size: 30px; font-weight: 700; padding: 12px 0; border-radius: 12px; border: 2px solid #90A4AE; background: #ECEFF1; color: #263238; }
+.code-keypad button:active { background: #CFD8DC; }
 .big-back {
   min-height: 84px;
   border-radius: 18px;
