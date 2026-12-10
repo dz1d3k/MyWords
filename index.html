@@ -27,7 +27,7 @@
     <button id="btn-delete-user" class="login-delete" type="button" data-i18n="deleteUser" disabled>Usuń użytkownika</button>
     <button id="btn-edit-mode" class="login-updates" type="button" data-i18n="editModeBtn" disabled>✏️ Tryb edycji</button>
     <!-- Ustawienia głosu tylko przed zalogowaniem – dla użytkownika wybranego na liście -->
-    <button id="btn-settings" class="login-updates" type="button" data-i18n="settingsBtn" disabled>⚙️ Ustawienia głosu</button>
+    <button id="btn-settings" class="login-updates" type="button" data-i18n="settingsBtn" disabled>⚙️ Ustawienia</button>
     <button id="btn-kiosk" class="login-updates" type="button" hidden>🔒 Tryb kiosku</button>
     <button id="btn-kiosk-release" class="login-updates" type="button" hidden>Zwolnij telefon z kiosku</button>
     <button id="btn-check-updates" class="login-updates" type="button" data-i18n="updatesBtn">🔄 Sprawdź aktualizacje</button>
@@ -165,7 +165,7 @@
 
   <dialog id="settings" class="settings">
     <form method="dialog" class="settings-inner">
-      <h2 data-i18n="settingsTitle">Ustawienia głosu</h2>
+      <h2 data-i18n="settingsTitle">Ustawienia</h2>
       <fieldset>
         <legend data-i18n="voice">Głos</legend>
         <div id="voice-list" class="voice-list"></div>
@@ -183,6 +183,7 @@
         <input id="pitch" type="range" min="50" max="150" step="5" value="100">
       </label>
       <button id="btn-test" class="dlg-btn test" type="button" data-i18n="test">🔊 Test</button>
+      <label class="fav-auto"><input id="fav-auto" type="checkbox" checked> <span data-i18n="favAuto">⭐ Ulubione: najczęściej wybierane na górze</span></label>
       <p id="speech-diag" class="speech-diag"></p>
       <button class="dlg-btn close" value="close" data-i18n="done">Gotowe</button>
     </form>

@@ -44,8 +44,16 @@ początkowego wygląda jak zwykła aplikacja i działa także bez internetu.
   **⭐** u góry albo kafelek „Ulubione” pokazuje wszystkie ulubione.
 - **Kolejność w kategorii:** najpierw ulubione (podkategorie, słowa), potem reszta (podkategorie, słowa).
   „Inna …/Inne …” (emoji z `❓`) jest zawsze na końcu swojej grupy: ulubione „Inne” – na końcu ulubionych,
-  pozostałe „Inne” – na samym końcu kategorii.
-- **⚙️ Ustawienia głosu** – na samym dole ekranu startowego: **głos żeński albo męski** (aplikacja sama bierze
+  pozostałe „Inne” – na samym końcu kategorii. Kolejność reszty można zmienić w trybie edycji (niżej).
+- **Kolejność ulubionych:** nowo dodane ulubione jest zawsze na górze. Gdy włączone (domyślnie) „⭐ Ulubione:
+  najczęściej wybierane na górze”, ulubione słowa układają się same wg tego, jak często są wybierane – nowe
+  ulubione startuje na górze i zjeżdża niżej dopiero, gdy inne są wybierane częściej. Wyłączone – zostaje
+  kolejność dodawania (najnowsze na górze), którą można zmienić przeciąganiem w trybie edycji na ekranie Ulubione.
+- **Tryb edycji – przesuwanie:** przytrzymaj kafelek (ok. pół sekundy), aż się „uniesie”, i przeciągnij w nowe
+  miejsce; przy górnej/dolnej krawędzi lista sama się przewija. Działa na ekranie startowym, w kategoriach
+  i w Ulubionych. W trybie edycji widać samą kolejność (bez ulubionych na górze); kolejność zapisuje się dla
+  każdego użytkownika osobno.
+- **⚙️ Ustawienia** (tylko na ekranie logowania, dla wybranego użytkownika): **głos żeński albo męski** (aplikacja sama bierze
   najlepszy głos tej płci, który działa bez internetu), tempo, głośność, wysokość głosu, test.
 
 ## Instalacja na iPhonie

@@ -409,6 +409,18 @@ legend { font-weight: 700; font-size: 18px; margin-bottom: 8px; }
   padding: 6px 12px;
 }
 
+/* Tryb edycji: przytrzymany kafelek „unosi się” i jedzie za palcem */
+body.editing .tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.tile.dragging {
+  position: relative;
+  z-index: 20;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  outline: 3px solid #FF8F00;
+  transition: none;
+}
+body.drag-on { overscroll-behavior: none; }
+.fav-auto { display: flex; gap: 10px; align-items: center; font-size: 17px; margin: 14px 0 4px; }
+.fav-auto input { width: 24px; height: 24px; }
 .made-by {
   margin: 2px 0 6px;
   text-align: center;

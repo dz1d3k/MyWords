@@ -3,7 +3,9 @@
   'use strict';
 
   var LS_FAVS = 'mojeSlowa.favorites';          // stare ulubione – po napisie (czekają na przeniesienie)
-  var LS_FAV_IDS = 'mojeSlowa.favoriteWordIds'; // ulubione słowa – po "id" ze słownika
+  var LS_FAV_IDS = 'mojeSlowa.favoriteWordIds'; // ulubione słowa – po "id" ze słownika (najnowsze na początku)
+  var LS_FAV_STATS = 'mojeSlowa.favStats';      // { id: { base, uses } } – do kolejności „najczęściej wybierane”
+  var LS_FAV_AUTO = 'mojeSlowa.favAuto';        // '0' = wyłączone; domyślnie włączone
   var LS_FAVCATS = 'mojeSlowa.favoriteCategories';
   var LS_VOICE = 'mojeSlowa.voiceURI';
   var LS_RATE = 'mojeSlowa.rate';
@@ -33,7 +35,9 @@
         logoutQuestion: 'Czy chcesz się wylogować?', yes: 'Tak', no: 'Nie',
         logoutTitle: 'Wylogowanie', logoutInstr: 'Aby się wylogować, wpisz cyframi liczbę:', logoutWrong: 'Błędna liczba.',
         editModeBtn: '✏️ Tryb edycji', editModeTitle: 'Tryb edycji', editModeInstr: 'Aby wejść w tryb edycji, wpisz cyframi liczbę:',
-        editEnter: 'Wejdź', editBarDone: 'Zakończ edycję', editBarHint: '✏️ Tryb edycji – dotknij ✏️ przy kafelku',
+        editEnter: 'Wejdź', editBarDone: 'Zakończ edycję', editBarHint: '✏️ Dotknij ✏️, by zmienić. Przytrzymaj kafelek, by go przesunąć.',
+        editBarFavAuto: '⭐ Kolejność ulubionych ustawia się sama (najczęściej wybierane na górze). Można to wyłączyć w Ustawieniach.',
+        favAuto: '⭐ Ulubione: najczęściej wybierane na górze', settingsVoice: 'Głos',
         clipCut: '✂️ Wycięte: {x}', clipCopy: '📋 Skopiowane: {x}', pasteHere: 'Wklej tutaj', pasteGoCategory: '{clip} – wejdź do kategorii i wklej',
         pasteIntoSelf: 'Nie można wkleić kategorii do niej samej.',
         editWord: 'Edytuj kafelek', editCat: 'Edytuj kategorię', newWord: 'Nowy kafelek', newCat: 'Nowa kategoria',
@@ -53,7 +57,7 @@
         warnNoVoiceNative: ' Dotknij „Zainstaluj głos” i pobierz polski głos (internet potrzebny tylko do pobrania).',
         warnNoVoiceWeb: ' iPhone: Ustawienia → Dostępność → Treść mówiona → Głosy → Polski. Android: Ustawienia → Zamiana tekstu na mowę.',
         warnOnline: '⚠️ Dla opiekuna: polski głos działa tylko z internetem. Pobierz głos offline, żeby aplikacja mówiła zawsze.',
-        language: '🌐 Język', version: 'Wersja aplikacji', dictVersion: 'słownik', settingsBtn: '⚙️ Ustawienia głosu', settingsTitle: 'Ustawienia głosu',
+        language: '🌐 Język', version: 'Wersja aplikacji', dictVersion: 'słownik', settingsBtn: '⚙️ Ustawienia', settingsTitle: 'Ustawienia',
         voice: 'Głos', rate: 'Tempo', test: '🔊 Test', done: 'Gotowe',
         voiceFemale: '👩 Głos żeński', voiceMale: '👨 Głos męski', voiceDefault: 'Głos domyślny telefonu',
         kioskOn: '🔒 Włącz tryb kiosku', kioskOff: '🔓 Wyłącz tryb kiosku', kioskTitle: 'Tryb kiosku',
@@ -91,7 +95,9 @@
         logoutQuestion: 'Do you want to log out?', yes: 'Yes', no: 'No',
         logoutTitle: 'Log out', logoutInstr: 'To log out, type this number in digits:', logoutWrong: 'Wrong number.',
         editModeBtn: '✏️ Edit mode', editModeTitle: 'Edit mode', editModeInstr: 'To enter edit mode, type this number in digits:',
-        editEnter: 'Enter', editBarDone: 'Finish editing', editBarHint: '✏️ Edit mode – tap ✏️ next to a tile',
+        editEnter: 'Enter', editBarDone: 'Finish editing', editBarHint: '✏️ Tap ✏️ to change. Hold a tile to move it.',
+        editBarFavAuto: '⭐ Favourites order themselves (most used on top). You can turn this off in Settings.',
+        favAuto: '⭐ Favourites: most used on top', settingsVoice: 'Voice',
         clipCut: '✂️ Cut: {x}', clipCopy: '📋 Copied: {x}', pasteHere: 'Paste here', pasteGoCategory: '{clip} – open a category to paste',
         pasteIntoSelf: 'A category cannot be pasted into itself.',
         editWord: 'Edit tile', editCat: 'Edit category', newWord: 'New tile', newCat: 'New category',
@@ -111,7 +117,7 @@
         warnNoVoiceNative: ' Tap “Install voice” and download an English voice (internet needed only to download).',
         warnNoVoiceWeb: ' iPhone: Settings → Accessibility → Spoken Content → Voices → English. Android: Settings → Text-to-speech output.',
         warnOnline: '⚠️ For the caregiver: the English voice works only online. Download an offline voice so the app always speaks.',
-        language: '🌐 Language', version: 'App version', dictVersion: 'dictionary', settingsBtn: '⚙️ Voice settings', settingsTitle: 'Voice settings',
+        language: '🌐 Language', version: 'App version', dictVersion: 'dictionary', settingsBtn: '⚙️ Settings', settingsTitle: 'Settings',
         voice: 'Voice', rate: 'Speed', test: '🔊 Test', done: 'Done',
         voiceFemale: '👩 Female voice', voiceMale: '👨 Male voice', voiceDefault: 'Phone default voice',
         kioskOn: '🔒 Turn on kiosk mode', kioskOff: '🔓 Turn off kiosk mode', kioskTitle: 'Kiosk mode',
@@ -240,7 +246,7 @@
   }
   function toggleIn(list, key, value) {
     var i = list.indexOf(value);
-    if (i === -1) list.push(value); else list.splice(i, 1);
+    if (i === -1) list.unshift(value); else list.splice(i, 1); // nowe ulubione na początek (na górę)
     try { lsSet(key, JSON.stringify(list)); } catch (e) { /* ignoruj */ }
     return i === -1;
   }
@@ -278,17 +284,64 @@
     lsSet(LS_FAVS, JSON.stringify(legacyFavs));
   }
 
-  // Ulubione na górę, reszta w kolejności słownika. Sortujemy tylko przy
-  // rysowaniu ekranu – kliknięcie gwiazdki nie przesuwa kafelka pod palcem.
-  function favFirst(items, test) {
-    return items.filter(test).concat(items.filter(function (x) { return !test(x); }));
-  }
+  // Ulubione są na górze – sortujemy tylko przy rysowaniu ekranu, więc kliknięcie gwiazdki
+  // nie przesuwa kafelka pod palcem.
   // „Inna …” / „Inne …” (emoji kończy się na ❓) – zawsze na końcu swojej grupy:
   // ulubione „Inne” na końcu ulubionych, pozostałe „Inne” na samym końcu kategorii.
   function isOther(w) { return /❓$/.test(String(w.emoji || '')); }
   function othersLast(words) {
     return words.filter(function (w) { return !isOther(w); }).concat(words.filter(isOther));
   }
+
+  /* Kolejność ulubionych: nowo dodane na górze. Gdy włączone „najczęściej wybierane na górze” (domyślnie),
+   * słowa układają się wg wyniku = start + liczba wyborów od dodania do ulubionych; nowe ulubione dostaje
+   * na start najwyższy obecny wynik, więc pojawia się na górze i dopiero potem „zjeżdża”, jeśli nieużywane. */
+  var favStats = {};
+  function favAuto() { return lsGet(LS_FAV_AUTO) !== '0'; }
+  function favScore(id) { var s = favStats[id]; return s ? (s.base || 0) + (s.uses || 0) : 0; }
+  function saveFavStats() { lsSet(LS_FAV_STATS, JSON.stringify(favStats)); }
+  function favAdded(id) {
+    var top = 0;
+    favs.forEach(function (f) { if (f !== id) top = Math.max(top, favScore(f)); });
+    favStats[id] = { base: top, uses: 0 };
+    saveFavStats();
+  }
+  function favRemoved(id) { if (favStats[id]) { delete favStats[id]; saveFavStats(); } }
+  function favUsed(id) {
+    if (!id || favs.indexOf(id) === -1) return;
+    var s = favStats[id] || (favStats[id] = { base: 0, uses: 0 });
+    s.uses = (s.uses || 0) + 1;
+    saveFavStats();
+  }
+  function favSort(items, isCat) {
+    var list = isCat ? favCats : favs, auto = !isCat && favAuto();
+    return items.slice().sort(function (a, b) {
+      if (auto) { var d = favScore(b.id) - favScore(a.id); if (d) return d; }
+      return list.indexOf(a.id) - list.indexOf(b.id);
+    });
+  }
+
+  /* Kolejność ustawiona w trybie edycji (przytrzymaj i przesuń): custom.order[klucz] = ['c:id', 'w:id', …],
+   * klucz = '' (ekran startowy) albo id kategorii. Elementów spoza zapisanej listy (np. nowych) – na końcu. */
+  function itemKey(x) { return (x.words ? 'c:' : 'w:') + x.id; }
+  function byCustomOrder(items, key) {
+    var ord = custom.order && custom.order[key];
+    if (!ord || !ord.length) return null;
+    var pos = {};
+    ord.forEach(function (k, i) { pos[k] = i; });
+    return items.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) {
+      var pa = pos[itemKey(a.x)], pb = pos[itemKey(b.x)];
+      if (pa === undefined && pb === undefined) return a.i - b.i;
+      if (pa === undefined) return 1;
+      if (pb === undefined) return -1;
+      return pa - pb;
+    }).map(function (o) { return o.x; });
+  }
+  // Kolejność kategorii bez ulubionych: własna z trybu edycji albo podkategorie, słowa, „Inne” na końcu.
+  function categoryItems(c) {
+    return byCustomOrder(subcats(c).concat(c.words), c.id) || subcats(c).concat(othersLast(c.words));
+  }
+  function homeItems() { return byCustomOrder(vocab.categories, '') || vocab.categories; }
 
   /* ---------------- Mowa ---------------- */
   var synth = null;
@@ -659,6 +712,7 @@
     main.appendChild(cpic);
     main.appendChild(textSpan(c.name));
     d.appendChild(main);
+    if (!special) d.setAttribute('data-key', 'c:' + c.id);
     if (!special) {
       if (editMode) {
         if (c._hidden) d.classList.add('is-hidden');
@@ -686,6 +740,7 @@
     main.type = 'button';
     main.className = 'tile-main';
     main.setAttribute('data-say', w.text);
+    if (w.id) { main.setAttribute('data-id', w.id); d.setAttribute('data-key', 'w:' + w.id); }
     main.setAttribute('data-emoji', w.emoji);
     if (w.image) main.setAttribute('data-image', w.image);
     var pic = span('tile-emoji', '');
@@ -744,18 +799,22 @@
       var subs = subcats(c);
       var addCat = function (x) { el.list.appendChild(categoryTile(x)); };
       var addWord = function (w) { el.list.appendChild(wordTile(w, c.color)); };
-      subs.filter(favCatOn).forEach(addCat);
-      othersLast(c.words.filter(isFav)).forEach(addWord);
-      subs.filter(function (x) { return !favCatOn(x); }).forEach(addCat);
-      othersLast(c.words.filter(function (w) { return !isFav(w); })).forEach(addWord);
+      var addItem = function (x) { if (x.words) addCat(x); else addWord(x); };
+      if (editMode) categoryItems(c).forEach(addItem); // w edycji: sama kolejność (bez ulubionych na górze)
+      else {
+        favSort(subs.filter(favCatOn), true).forEach(addCat);
+        othersLast(favSort(c.words.filter(isFav))).forEach(addWord);
+        categoryItems(c).filter(function (x) { return x.words ? !favCatOn(x) : !isFav(x); }).forEach(addItem);
+      }
       if (editMode) {
         el.list.appendChild(addTile('word', ui('addWordTile')));
         el.list.appendChild(addTile('cat', ui('addCatTile')));
       }
     } else if (state.screen === 'favorites') {
       setTitle('⭐', ui('favorites'));
-      var fc = allCategories().filter(function (c) { return isFavCat(c.id); });
-      var fw = othersLast(favoriteWords());
+      var fc = favSort(allCategories().filter(function (c) { return isFavCat(c.id); }), true);
+      var fw = favSort(favoriteWords());
+      if (!editMode || favAuto()) fw = othersLast(fw);
       if (!fw.length && !fc.length) {
         var e = document.createElement('div');
         e.className = 'empty';
@@ -770,8 +829,12 @@
       setTitle('', ui('appTitle'));
       FAV_TILE.name = ui('favorites');
       el.list.appendChild(categoryTile(FAV_TILE, true));
-      favFirst(vocab.categories, function (c) { return isFavCat(c.id); })
-        .forEach(function (c) { el.list.appendChild(categoryTile(c)); });
+      var homeCats = homeItems();
+      if (!editMode) {
+        homeCats = favSort(homeCats.filter(function (c) { return isFavCat(c.id); }), true)
+          .concat(homeCats.filter(function (c) { return !isFavCat(c.id); }));
+      }
+      homeCats.forEach(function (c) { el.list.appendChild(categoryTile(c)); });
       if (editMode) el.list.appendChild(addTile('cat', ui('addCatTile')));
     }
     updateEditBar();
@@ -836,6 +899,7 @@
   /* ---------------- Zdarzenia ---------------- */
   el.list.addEventListener('click', function (ev) {
     var t = ev.target;
+    if (Date.now() - dragEndedAt < 500) { ev.stopPropagation(); return; } // puszczenie po przesuwaniu to nie kliknięcie
     if (editMode && t.closest) {
       var eb = t.closest('.edit-btn');
       if (eb) {
@@ -857,6 +921,7 @@
       var on = isCat
         ? toggleIn(favCats, LS_FAVCATS, star.getAttribute('data-star-cat'))
         : toggleIn(favs, LS_FAV_IDS, star.getAttribute('data-star'));
+      if (!isCat) { if (on) favAdded(star.getAttribute('data-star')); else favRemoved(star.getAttribute('data-star')); }
       if (state.screen === 'favorites') render(); // odznaczone znika z listy
       else setStar(star, on);
       return; // gwiazdka NIE mówi
@@ -880,7 +945,10 @@
     var tile = t.closest && t.closest('.tile.word');
     if (tile) {
       var main = tile.querySelector('[data-say]');
-      if (main) say(main.getAttribute('data-emoji'), main.getAttribute('data-say'), main.getAttribute('data-image'));
+      if (main) {
+        favUsed(main.getAttribute('data-id'));
+        say(main.getAttribute('data-emoji'), main.getAttribute('data-say'), main.getAttribute('data-image'));
+      }
     }
   });
 
@@ -941,7 +1009,10 @@
     renderGenderList(langVoices(), synth ? ui('noVoice') : ui('noSpeech'));
   }
 
+  var favAutoBox = document.getElementById('fav-auto');
+  favAutoBox.addEventListener('change', function () { lsSet(LS_FAV_AUTO, favAutoBox.checked ? '1' : '0'); });
   function syncRate() {
+    favAutoBox.checked = favAuto();
     var pct = Math.round(rate() * 100);
     el.rate.value = String(pct);
     el.rateValue.textContent = pct + '%';
@@ -1649,6 +1720,7 @@
     favs = loadList(LS_FAV_IDS);
     legacyFavs = loadList(LS_FAVS);
     favCats = loadList(LS_FAVCATS);
+    try { favStats = JSON.parse(lsGet(LS_FAV_STATS) || '{}') || {}; } catch (e) { favStats = {}; }
     document.body.classList.remove('logged-out');
     state = { screen: 'home', depth: 0 };
     try { history.replaceState(state, ''); } catch (e) { /* ignoruj */ }
@@ -1829,7 +1901,7 @@
    * Słowa i kategorie ze słownika nie są kasowane, tylko ukrywane (w edycji widać je wyszarzone – można przywrócić). */
   var LS_CUSTOM = 'mojeSlowa.custom';
   var custom = emptyCustom();
-  function emptyCustom() { return { words: {}, cats: {}, newWords: [], newCats: [] }; }
+  function emptyCustom() { return { words: {}, cats: {}, newWords: [], newCats: [], order: {} }; }
   function loadCustom() {
     var c = null;
     try { c = JSON.parse(lsGet(LS_CUSTOM) || 'null'); } catch (e) { c = null; }
@@ -1839,6 +1911,7 @@
       if (c.cats && typeof c.cats === 'object') d.cats = c.cats;
       if (Array.isArray(c.newWords)) d.newWords = c.newWords;
       if (Array.isArray(c.newCats)) d.newCats = c.newCats;
+      if (c.order && typeof c.order === 'object') d.order = c.order;
     }
     return d;
   }
@@ -2149,7 +2222,7 @@
     bar.done.textContent = ui('editBarDone');
     var target = pasteTarget();
     if (!clip) {
-      bar.info.textContent = ui('editBarHint');
+      bar.info.textContent = ui(state.screen === 'favorites' && favAuto() ? 'editBarFavAuto' : 'editBarHint');
       bar.paste.hidden = bar.clear.hidden = true;
       return;
     }
@@ -2209,6 +2282,117 @@
     if (!u) return;
     askCode(ui('editModeTitle'), ui('editModeInstr'), ui('editEnter'), function () { loginAs(u, true); });
   });
+
+  /* ---- Tryb edycji: przytrzymaj kafelek i przesuń, żeby zmienić kolejność ----
+   * Działa na ekranie startowym, w kategoriach i w Ulubionych (gdy wyłączone „najczęściej wybierane na górze”).
+   * Kolejność kategorii zapisuje się w custom.order (per użytkownik), kolejność ulubionych – w liście ulubionych. */
+  var drag = null, dragEndedAt = 0, lastTouchAt = 0, HOLD_MS = 450;
+  function dragAllowed() { return editMode && !(state.screen === 'favorites' && favAuto()); }
+  function dragTiles() {
+    return Array.prototype.filter.call(el.list.children, function (n) { return n.hasAttribute('data-key'); });
+  }
+  function evPoint(e) { return e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e); }
+  function dragWait(e) {
+    if (!dragAllowed() || drag) return;
+    var tile = e.target.closest && e.target.closest('.tile[data-key]');
+    if (!tile || tile.parentNode !== el.list) return;
+    var p = evPoint(e);
+    drag = { tile: tile, x0: p.clientX, y0: p.clientY, y: p.clientY, active: false };
+    drag.timer = setTimeout(dragBegin, HOLD_MS);
+  }
+  function dragBegin() {
+    var d = drag;
+    if (!d) return;
+    d.active = true;
+    d.yStart = d.y;
+    d.grab = d.y - d.tile.getBoundingClientRect().top;
+    d.tile.classList.add('dragging');
+    document.body.classList.add('drag-on');
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) { /* bez wibracji */ }
+    d.raf = requestAnimationFrame(dragAutoScroll);
+  }
+  function dragMove(e) {
+    var d = drag;
+    if (!d) return;
+    var p = evPoint(e);
+    if (!d.active) {
+      if (Math.abs(p.clientY - d.y0) > 10 || Math.abs(p.clientX - d.x0) > 10) dragStop(false); // to przewijanie
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    d.y = p.clientY;
+    dragLayout();
+  }
+  // Ustawia przeciągany kafelek pod palcem i przestawia go w liście, gdy minie środek sąsiada.
+  function dragLayout() {
+    var d = drag, t = d.tile;
+    t.style.transform = '';
+    var want = d.y - d.grab, centre = want + t.offsetHeight / 2;
+    var others = dragTiles().filter(function (n) { return n !== t; });
+    var before = null;
+    for (var i = 0; i < others.length; i++) {
+      var r = others[i].getBoundingClientRect();
+      if (centre < r.top + r.height / 2) { before = others[i]; break; }
+    }
+    if (before) { if (t.nextSibling !== before) el.list.insertBefore(t, before); }
+    else if (others.length) {
+      var last = others[others.length - 1];
+      if (last.nextSibling !== t) el.list.insertBefore(t, last.nextSibling);
+    }
+    t.style.transform = 'translateY(' + Math.round(want - t.getBoundingClientRect().top) + 'px)';
+  }
+  // Przy górnej/dolnej krawędzi ekranu lista sama się przewija.
+  function dragAutoScroll() {
+    var d = drag;
+    if (!d || !d.active) return;
+    var head = document.querySelector('header.sticky');
+    var top = (head ? head.getBoundingClientRect().bottom : 0) + 60, bottom = window.innerHeight - 70, dy = 0;
+    if (top >= bottom) { d.raf = requestAnimationFrame(dragAutoScroll); return; } // bardzo niski ekran – bez przewijania
+    // Tylko gdy palec pojechał w stronę krawędzi (kafelek złapany przy krawędzi nie „ucieka”).
+    if (d.y < top && d.y < d.yStart - 30) dy = -Math.ceil((top - d.y) / 5);
+    else if (d.y > bottom && d.y > d.yStart + 30) dy = Math.ceil((d.y - bottom) / 5);
+    if (dy) { window.scrollBy(0, dy); dragLayout(); }
+    d.raf = requestAnimationFrame(dragAutoScroll);
+  }
+  function dragStop(save) {
+    var d = drag;
+    if (!d) return;
+    drag = null;
+    clearTimeout(d.timer);
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (!d.active) return;
+    d.tile.classList.remove('dragging');
+    d.tile.style.transform = '';
+    document.body.classList.remove('drag-on');
+    dragEndedAt = Date.now();
+    if (save) saveDragOrder();
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+  function saveDragOrder() {
+    var keys = dragTiles().map(function (n) { return n.getAttribute('data-key'); });
+    var ids = function (p) { return keys.filter(function (k) { return k.indexOf(p) === 0; }).map(function (k) { return k.slice(2); }); };
+    if (state.screen === 'favorites') {
+      var ws = ids('w:'), cs = ids('c:');
+      favs = ws.concat(favs.filter(function (id) { return ws.indexOf(id) === -1; }));
+      favCats = cs.concat(favCats.filter(function (id) { return cs.indexOf(id) === -1; }));
+      lsSet(LS_FAV_IDS, JSON.stringify(favs));
+      lsSet(LS_FAVCATS, JSON.stringify(favCats));
+      return;
+    }
+    custom.order = custom.order || {};
+    custom.order[state.screen === 'category' ? state.cat : ''] = keys;
+    if (!saveCustom()) alertBar(ui('noSpace'));
+  }
+  el.list.addEventListener('touchstart', function (e) { lastTouchAt = Date.now(); dragWait(e); }, { passive: true });
+  window.addEventListener('touchmove', dragMove, { passive: false });
+  window.addEventListener('touchend', function () { dragStop(true); });
+  window.addEventListener('touchcancel', function () { dragStop(false); });
+  el.list.addEventListener('mousedown', function (e) { if (e.button === 0 && Date.now() - lastTouchAt > 800) dragWait(e); });
+  window.addEventListener('mousemove', function (e) { if (drag) dragMove(e); });
+  window.addEventListener('mouseup', function () { dragStop(true); });
+  el.list.addEventListener('contextmenu', function (e) { if (editMode) e.preventDefault(); }); // długie przytrzymanie ≠ menu
 
   /* ---- Tryb kiosku (tylko Android, gdy MeTalk jest właścicielem urządzenia – patrz README-ANDROID) ---- */
   var kiosk = { btn: document.getElementById('btn-kiosk'), release: document.getElementById('btn-kiosk-release'), st: null };
