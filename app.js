@@ -56,6 +56,12 @@
         language: '🌐 Język', version: 'Wersja aplikacji', dictVersion: 'słownik', settingsBtn: '⚙️ Ustawienia głosu', settingsTitle: 'Ustawienia głosu',
         voice: 'Głos', rate: 'Tempo', test: '🔊 Test', done: 'Gotowe',
         voiceFemale: '👩 Głos żeński', voiceMale: '👨 Głos męski', voiceDefault: 'Głos domyślny telefonu',
+        kioskOn: '🔒 Włącz tryb kiosku', kioskOff: '🔓 Wyłącz tryb kiosku', kioskTitle: 'Tryb kiosku',
+        kioskOnInstr: 'Po włączeniu MeTalk zostaje na ekranie: bez przycisku Home, innych aplikacji i powiadomień. Aby włączyć, wpisz cyframi liczbę:',
+        kioskOffInstr: 'Aby wyłączyć tryb kiosku, wpisz cyframi liczbę:', kioskEnable: 'Włącz', kioskDisable: 'Wyłącz',
+        kioskRelease: 'Zwolnij telefon z kiosku', kioskReleaseBtn: 'Zwolnij',
+        kioskReleaseInstr: 'MeTalk przestanie zarządzać telefonem. Kiosk trzeba będzie potem ustawić od nowa przez kabel. Aby potwierdzić, wpisz cyframi liczbę:',
+        appInstallingSilent: 'Instaluję… MeTalk za chwilę uruchomi się ponownie.',
         updatesBtn: '🔄 Sprawdź aktualizacje', updatesTitle: 'Aktualizacje',
         appVersionTitle: 'Wersja aplikacji', dictVersionTitle: 'Wersja słownika', checking: 'Sprawdzam…', clickHere: 'KLIKNIJ TUTAJ',
         appUpToDate: 'Twoja wersja aplikacji jest aktualna ({cur}).',
@@ -109,6 +115,12 @@
         language: '🌐 Language', version: 'App version', dictVersion: 'dictionary', settingsBtn: '⚙️ Voice settings', settingsTitle: 'Voice settings',
         voice: 'Voice', rate: 'Speed', test: '🔊 Test', done: 'Done',
         voiceFemale: '👩 Female voice', voiceMale: '👨 Male voice', voiceDefault: 'Phone default voice',
+        kioskOn: '🔒 Turn on kiosk mode', kioskOff: '🔓 Turn off kiosk mode', kioskTitle: 'Kiosk mode',
+        kioskOnInstr: 'MeTalk will stay on screen: no Home button, other apps or notifications. To turn it on, type this number in digits:',
+        kioskOffInstr: 'To turn off kiosk mode, type this number in digits:', kioskEnable: 'Turn on', kioskDisable: 'Turn off',
+        kioskRelease: 'Release the phone from kiosk', kioskReleaseBtn: 'Release',
+        kioskReleaseInstr: 'MeTalk will stop managing this phone. Kiosk will then have to be set up again over a cable. To confirm, type this number in digits:',
+        appInstallingSilent: 'Installing… MeTalk will restart in a moment.',
         updatesBtn: '🔄 Check for updates', updatesTitle: 'Updates',
         appVersionTitle: 'App version', dictVersionTitle: 'Dictionary version', checking: 'Checking…', clickHere: 'TAP HERE',
         appUpToDate: 'Your app version is up to date ({cur}).',
@@ -1399,7 +1411,7 @@
     upd.appBtn.disabled = true;
     upd.appStatus.textContent = ui('appDownloading');
     cap.nativePromise('AppUpdater', 'downloadAndInstall', { url: r.apk, sha256: r.sha256 })
-      .then(function () { upd.appStatus.textContent = ui('appInstaller'); })
+      .then(function (res) { upd.appStatus.textContent = ui(res && res.silent ? 'appInstallingSilent' : 'appInstaller'); })
       .catch(function (e) {
         upd.appStatus.textContent = e && e.code === 'NEED_PERMISSION'
           ? ui('appNeedPermission')
@@ -1639,6 +1651,7 @@
     lang = LANGS[l] ? l : 'pl';
     document.body.classList.add('logged-out');
     applyUi();
+    refreshKiosk();
     fillUserSelect(last ? last.id : '');
     window.scrollTo(0, 0);
   }
@@ -2174,6 +2187,35 @@
     var u = userById(el.userSelect.value);
     if (!u) return;
     askCode(ui('editModeTitle'), ui('editModeInstr'), ui('editEnter'), function () { loginAs(u, true); });
+  });
+
+  /* ---- Tryb kiosku (tylko Android, gdy MeTalk jest właścicielem urządzenia – patrz README-ANDROID) ---- */
+  var kiosk = { btn: document.getElementById('btn-kiosk'), release: document.getElementById('btn-kiosk-release'), st: null };
+  function kioskCall(method) {
+    var cap = window.Capacitor;
+    if (!isNativeApp() || !cap || typeof cap.nativePromise !== 'function') return Promise.reject(new Error('no native'));
+    return cap.nativePromise('Kiosk', method, {});
+  }
+  function refreshKiosk() {
+    if (!kiosk) return;
+    kioskCall('status').then(function (s) {
+      kiosk.st = s;
+      kiosk.btn.hidden = !s.owner;
+      kiosk.btn.textContent = ui(s.enabled ? 'kioskOff' : 'kioskOn');
+      kiosk.release.hidden = !s.owner || !!s.enabled;
+      kiosk.release.textContent = ui('kioskRelease');
+    }).catch(function () { kiosk.btn.hidden = true; kiosk.release.hidden = true; });
+  }
+  function kioskDo(method) {
+    kioskCall(method).catch(function (e) { alert((e && e.message) || String(e)); }).then(refreshKiosk);
+  }
+  kiosk.btn.addEventListener('click', function () {
+    var on = !!(kiosk.st && kiosk.st.enabled);
+    askCode(ui('kioskTitle'), ui(on ? 'kioskOffInstr' : 'kioskOnInstr'), ui(on ? 'kioskDisable' : 'kioskEnable'),
+      function () { kioskDo(on ? 'disable' : 'enable'); });
+  });
+  kiosk.release.addEventListener('click', function () {
+    askCode(ui('kioskRelease'), ui('kioskReleaseInstr'), ui('kioskReleaseBtn'), function () { kioskDo('release'); });
   });
 
   showLogin();

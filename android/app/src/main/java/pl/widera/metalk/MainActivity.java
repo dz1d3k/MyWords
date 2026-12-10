@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppUpdaterPlugin.class); // „Sprawdź aktualizacje” – pobranie i instalacja nowego APK
+        registerPlugin(KioskPlugin.class);      // tryb kiosku (gdy MeTalk jest właścicielem urządzenia)
         super.onCreate(savedInstanceState);
         // Ekran nie gaśnie, dopóki aplikacja jest na wierzchu.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -29,6 +30,7 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         hideSystemBars();
+        KioskPlugin.applyIfEnabled(this); // kiosk włączony → przypnij MeTalk (także po restarcie i aktualizacji)
     }
 
     @Override

@@ -1,6 +1,8 @@
 package pl.widera.metalk;
 
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -16,6 +18,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -57,7 +60,9 @@ public class AppUpdaterPlugin extends Plugin {
         String url = call.getString("url", "");
         String sha256 = call.getString("sha256", "").toLowerCase(Locale.ROOT);
         if (!url.startsWith("https://")) { call.reject("Adres pliku musi zaczynać się od https://", "BAD_URL"); return; }
-        if (!installAllowed()) {
+        // Kiosk (MeTalk = właściciel urządzenia): instalacja po cichu, bez okien systemowych i zgód.
+        final boolean owner = KioskPlugin.isOwner(getContext());
+        if (!owner && !installAllowed()) {
             openInstallPermission();
             call.reject("Zezwól MeTalk na instalowanie aplikacji, wróć i kliknij ponownie.", "NEED_PERMISSION");
             return;
@@ -80,6 +85,15 @@ public class AppUpdaterPlugin extends Plugin {
                     apk.delete(); call.reject("Pobrana wersja nie jest nowsza.", "NOT_NEWER"); return;
                 }
 
+                if (owner) {
+                    JSObject r = new JSObject();
+                    r.put("versionName", update.versionName);
+                    r.put("silent", true);
+                    call.resolve(r); // po instalacji Android zamknie i uruchomi MeTalk na nowo
+                    silentInstall(apk);
+                    return;
+                }
+
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
                 Intent i = new Intent(Intent.ACTION_VIEW);
                 i.setDataAndType(uri, "application/vnd.android.package-archive");
@@ -99,6 +113,26 @@ public class AppUpdaterPlugin extends Plugin {
                 call.reject("Nie udało się pobrać aktualizacji. Sprawdź internet.", "DOWNLOAD", e);
             }
         });
+    }
+
+    /** Instalacja bez pytania – dostępna tylko dla właściciela urządzenia (tryb kiosku). */
+    private void silentInstall(File apk) throws Exception {
+        PackageInstaller installer = getContext().getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        params.setAppPackageName(getContext().getPackageName());
+        int id = installer.createSession(params);
+        try (PackageInstaller.Session session = installer.openSession(id)) {
+            try (InputStream in = new FileInputStream(apk); OutputStream out = session.openWrite("MeTalk.apk", 0, apk.length())) {
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                session.fsync(out);
+            }
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+            Intent done = new Intent("pl.widera.metalk.UPDATE_INSTALLED").setPackage(getContext().getPackageName());
+            PendingIntent pi = PendingIntent.getBroadcast(getContext(), id, done, flags);
+            session.commit(pi.getIntentSender());
+        }
     }
 
     private boolean installAllowed() {

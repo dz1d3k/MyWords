@@ -106,3 +106,26 @@ Na **ekranie logowania** (po wylogowaniu) jest przycisk **🔄 Sprawdź aktualiz
 
 Pliki są pod `https://dz1d3k.github.io/MyWords/releases/`. W repozytorium jest zawsze tylko najnowszy APK
 (każde wydanie podmienia `MeTalk.apk`; historia git rośnie o ok. 4 MB na wydanie).
+
+## Tryb kiosku (od 0.36)
+
+MeTalk może zablokować telefon tylko na sobie (Android Lock Task). Wymaga to, by MeTalk był
+**właścicielem urządzenia** (Device Owner). Ustawia się to raz, przez kabel, na telefonie **bez kont**
+(Google, Samsung itp. – usunąć przed ustawieniem; można je dodać ponownie później):
+
+```
+adb install releases/MeTalk.apk
+adb shell dpm set-device-owner pl.widera.metalk/.AdminReceiver
+```
+
+Potem na ekranie logowania MeTalk pojawiają się przyciski (każdy za testem liczby, jak przy wylogowaniu):
+
+- **🔒 Włącz tryb kiosku** – MeTalk zostaje na ekranie: nie działa Home ani „ostatnie aplikacje”,
+  pasek powiadomień jest zablokowany, zostaje tylko menu przycisku zasilania. MeTalk staje się
+  ekranem głównym, więc po restarcie telefonu startuje od razu (już zablokowany).
+- **🔓 Wyłącz tryb kiosku** – zdejmuje blokadę, wraca zwykły ekran główny telefonu.
+- **Zwolnij telefon z kiosku** (gdy kiosk wyłączony) – MeTalk przestaje być właścicielem urządzenia.
+  Bez tego jedynym sposobem odebrania MeTalk tej roli jest reset do ustawień fabrycznych.
+
+W kiosku „Sprawdź aktualizacje” instaluje nową wersję **po cichu** (bez okien systemowych) i MeTalk
+uruchamia się ponownie. Wybór zdjęcia w trybie edycji działa także w kiosku.
