@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- dom: drzwi wejściowe (tymczasowo) -->
+  <!-- dom: drzwi wejściowe, pełne (bez szyby) -->
   <rect width="128" height="128" fill="#EFE6D8"/>
   <rect x="28" y="8" width="72" height="112" fill="#8D6E63"/>
   <rect x="34" y="14" width="60" height="106" rx="2" fill="#6D4C41"/>
-  <rect x="42" y="22" width="44" height="34" rx="3" fill="#B3E5FC" stroke="#4E342E" stroke-width="3"/>
-  <line x1="64" y1="22" x2="64" y2="56" stroke="#4E342E" stroke-width="3"/>
+  <rect x="42" y="22" width="44" height="34" rx="3" fill="none" stroke="#4E342E" stroke-width="3"/>
   <rect x="42" y="64" width="44" height="46" rx="3" fill="none" stroke="#4E342E" stroke-width="3"/>
   <rect x="80" y="70" width="5" height="18" rx="2" fill="#FFD54F"/>
   <circle cx="82.5" cy="94" r="2" fill="#4E342E"/>
