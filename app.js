@@ -57,7 +57,6 @@
         voice: 'Głos', rate: 'Tempo', test: '🔊 Test', done: 'Gotowe',
         voiceFemale: '👩 Głos żeński', voiceMale: '👨 Głos męski', voiceDefault: 'Głos domyślny telefonu',
         kioskOn: '🔒 Włącz tryb kiosku', kioskOff: '🔓 Wyłącz tryb kiosku', kioskTitle: 'Tryb kiosku',
-        kioskOnInstr: 'Po włączeniu MeTalk zostaje na ekranie: bez przycisku Home, innych aplikacji i powiadomień. Aby włączyć, wpisz cyframi liczbę:',
         kioskOffInstr: 'Aby wyłączyć tryb kiosku, wpisz cyframi liczbę:', kioskEnable: 'Włącz', kioskDisable: 'Wyłącz',
         kioskRelease: 'Zwolnij telefon z kiosku', kioskReleaseBtn: 'Zwolnij',
         kioskReleaseInstr: 'MeTalk przestanie zarządzać telefonem. Kiosk trzeba będzie potem ustawić od nowa przez kabel. Aby potwierdzić, wpisz cyframi liczbę:',
@@ -116,7 +115,6 @@
         voice: 'Voice', rate: 'Speed', test: '🔊 Test', done: 'Done',
         voiceFemale: '👩 Female voice', voiceMale: '👨 Male voice', voiceDefault: 'Phone default voice',
         kioskOn: '🔒 Turn on kiosk mode', kioskOff: '🔓 Turn off kiosk mode', kioskTitle: 'Kiosk mode',
-        kioskOnInstr: 'MeTalk will stay on screen: no Home button, other apps or notifications. To turn it on, type this number in digits:',
         kioskOffInstr: 'To turn off kiosk mode, type this number in digits:', kioskEnable: 'Turn on', kioskDisable: 'Turn off',
         kioskRelease: 'Release the phone from kiosk', kioskReleaseBtn: 'Release',
         kioskReleaseInstr: 'MeTalk will stop managing this phone. Kiosk will then have to be set up again over a cable. To confirm, type this number in digits:',
@@ -2232,10 +2230,10 @@
   function kioskDo(method) {
     kioskCall(method).catch(function (e) { alert((e && e.message) || String(e)); }).then(refreshKiosk);
   }
+  // Włączenie kiosku od razu (bez testu); wyłączenie – tylko po teście liczby, jak przy wylogowaniu.
   kiosk.btn.addEventListener('click', function () {
-    var on = !!(kiosk.st && kiosk.st.enabled);
-    askCode(ui('kioskTitle'), ui(on ? 'kioskOffInstr' : 'kioskOnInstr'), ui(on ? 'kioskDisable' : 'kioskEnable'),
-      function () { kioskDo(on ? 'disable' : 'enable'); });
+    if (!(kiosk.st && kiosk.st.enabled)) { kioskDo('enable'); return; }
+    askCode(ui('kioskTitle'), ui('kioskOffInstr'), ui('kioskDisable'), function () { kioskDo('disable'); });
   });
   kiosk.release.addEventListener('click', function () {
     askCode(ui('kioskRelease'), ui('kioskReleaseInstr'), ui('kioskReleaseBtn'), function () { kioskDo('release'); });

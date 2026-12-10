@@ -127,7 +127,8 @@ albo restarcie telefonu):
 adb shell settings put secure tts_default_synth com.google.android.tts
 ```
 
-Potem na ekranie logowania MeTalk pojawiają się przyciski (każdy za testem liczby, jak przy wylogowaniu):
+Potem na ekranie logowania MeTalk pojawiają się przyciski (włączenie kiosku działa od razu; wyłączenie
+i zwolnienie telefonu – za testem liczby, jak przy wylogowaniu):
 
 - **🔒 Włącz tryb kiosku** – MeTalk zostaje na ekranie: nie działa Home ani „ostatnie aplikacje”,
   pasek powiadomień jest zablokowany, zostaje tylko menu przycisku zasilania. MeTalk staje się

@@ -26,6 +26,7 @@ import java.util.List;
  *  - MeTalk jest przypięty: nie działa przycisk Home ani „ostatnie aplikacje”, pasek powiadomień zablokowany;
  *    zostaje tylko menu przycisku zasilania (wyłącz / uruchom ponownie);
  *  - MeTalk jest ekranem głównym (launcherem), więc po restarcie telefonu startuje od razu;
+ *  - bez ekranu blokady (jeśli telefon nie ma PIN-u) – po włączeniu ekranu od razu widać MeTalk;
  *  - wyjątek: systemowy wybór zdjęć (tryb edycji) może się otworzyć w kiosku.
  * Wyłączenie kiosku i zwolnienie telefonu są w aplikacji na ekranie logowania, za testem liczby
  * (tym samym co przy wylogowaniu). Po wyłączeniu wraca zwykły ekran główny telefonu.
@@ -78,6 +79,7 @@ public class KioskPlugin extends Plugin {
             a.finish();
             return;
         }
+        try { a.getSystemService(DevicePolicyManager.class).setKeyguardDisabled(admin(a), true); } catch (Exception ignored) { }
         if (inLockTask(a)) return;
         try { a.startLockTask(); } catch (Exception ignored) { /* np. aktywność nie na wierzchu */ }
     }
@@ -107,7 +109,10 @@ public class KioskPlugin extends Plugin {
             home.addCategory(Intent.CATEGORY_HOME);
             home.addCategory(Intent.CATEGORY_DEFAULT);
             dpm.addPersistentPreferredActivity(adm, home, homeAlias(c));
+            // Bez ekranu blokady „przesuń, aby odblokować” (działa tylko, gdy telefon nie ma PIN-u/hasła).
+            try { dpm.setKeyguardDisabled(adm, true); } catch (Exception ignored) { }
         } else {
+            try { dpm.setKeyguardDisabled(adm, false); } catch (Exception ignored) { }
             dpm.clearPackagePersistentPreferredActivities(adm, c.getPackageName());
             pm.setComponentEnabledSetting(homeAlias(c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     PackageManager.DONT_KILL_APP);
