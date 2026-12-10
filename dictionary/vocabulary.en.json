@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "dictionaryVersion": "1.15",
+  "dictionaryVersion": "1.16",
   "language": "en-US",
   "categories": [
     {
@@ -893,12 +893,14 @@
         {
           "id": "dom",
           "emoji": "🏠",
-          "text": "Home"
+          "text": "Home",
+          "image": "images/dom.svg"
         },
         {
           "id": "szkola",
           "emoji": "🏫",
-          "text": "School"
+          "text": "School",
+          "image": "images/szkola.svg"
         },
         {
           "id": "park",
@@ -1196,7 +1198,8 @@
         {
           "id": "klocki",
           "emoji": "🧱",
-          "text": "Blocks"
+          "text": "Blocks",
+          "image": "images/klocki.svg"
         },
         {
           "id": "puzzle",
@@ -1211,7 +1214,17 @@
         {
           "id": "tablet",
           "emoji": "📱",
-          "text": "Tablet"
+          "text": "Phone",
+          "formerly": [
+            "Tablet"
+          ],
+          "image": "images/telefon.svg"
+        },
+        {
+          "id": "tablet-duzy",
+          "emoji": "💻",
+          "text": "Tablet",
+          "image": "images/tablet.svg"
         },
         {
           "id": "pilka",

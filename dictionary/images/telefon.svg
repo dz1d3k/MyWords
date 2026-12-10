@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- telefon: mały, wąski, pionowy -->
+  <rect x="38" y="8" width="52" height="112" rx="10" fill="#37474F"/>
+  <rect x="43" y="18" width="42" height="86" rx="3" fill="#4FC3F7"/>
+  <rect x="47" y="24" width="14" height="14" rx="3" fill="#FFCA28"/><rect x="67" y="24" width="14" height="14" rx="3" fill="#EF5350"/>
+  <rect x="47" y="44" width="14" height="14" rx="3" fill="#66BB6A"/><rect x="67" y="44" width="14" height="14" rx="3" fill="#AB47BC"/>
+  <rect x="47" y="64" width="14" height="14" rx="3" fill="#FF7043"/><rect x="67" y="64" width="14" height="14" rx="3" fill="#FFFFFF"/>
+  <rect x="56" y="12" width="16" height="2.5" rx="1.2" fill="#90A4AE"/>
+  <circle cx="64" cy="112" r="4" fill="#90A4AE"/>
+</svg>
