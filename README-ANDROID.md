@@ -118,6 +118,15 @@ adb install releases/MeTalk.apk
 adb shell dpm set-device-owner pl.widera.metalk/.AdminReceiver
 ```
 
+Na Samsungach domyślnym lektorem jest Samsung TTS, który **nie ma polskiego** – MeTalk jest wtedy niemy.
+Ustaw lektora Google (zrób to przed włączeniem kiosku – MeTalk jako właściciel urządzenia nie daje się
+zamknąć z zewnątrz, więc nowy lektor zadziała dopiero po ponownym uruchomieniu MeTalk, np. po aktualizacji
+albo restarcie telefonu):
+
+```
+adb shell settings put secure tts_default_synth com.google.android.tts
+```
+
 Potem na ekranie logowania MeTalk pojawiają się przyciski (każdy za testem liczby, jak przy wylogowaniu):
 
 - **🔒 Włącz tryb kiosku** – MeTalk zostaje na ekranie: nie działa Home ani „ostatnie aplikacje”,
