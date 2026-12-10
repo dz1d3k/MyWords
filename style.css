@@ -410,16 +410,16 @@ legend { font-weight: 700; font-size: 18px; margin-bottom: 8px; }
 }
 
 .made-by {
-  margin: 18px 0 6px;
+  margin: 2px 0 6px;
   text-align: center;
   font-size: 14px;
   color: var(--muted);
   opacity: .8;
 }
-.app-version + .made-by { margin: 2px 0 0; text-align: right; }
+/* wersja aplikacji i słownika + „made by” – tylko na dole ekranu logowania */
 .app-version {
-  margin-top: 6px;
-  text-align: right;
+  margin-top: 22px;
+  text-align: center;
   font-size: 14px;
   color: var(--muted);
 }

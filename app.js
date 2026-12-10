@@ -1045,13 +1045,16 @@
     if (!strip.length) renderStrip(false);
   }
 
-  // „Wersja aplikacji 0.14 · słownik 1.01” – wersja słownika pochodzi z wczytanego pliku.
+  // „Wersja aplikacji 1.00 · słownik 1.15” na dole ekranu logowania. Wersja słownika: plik z paczki
+  // albo nowszy słownik pobrany z internetu (ten, który zobaczy użytkownik po zalogowaniu).
   function showVersion() {
     var ver = document.getElementById('app-version');
     if (!ver) return;
     var txt = ui('version') + ' ' + (typeof APP_VERSION === 'string' ? APP_VERSION : '?');
-    if (vocab && vocab.dictionaryVersion) txt += ' · ' + ui('dictVersion') + ' ' + vocab.dictionaryVersion;
     ver.textContent = txt;
+    currentDictVersion().then(function (v) {
+      if (v) ver.textContent = txt + ' · ' + ui('dictVersion') + ' ' + v;
+    }).catch(function () { /* bez wersji słownika */ });
   }
 
   /* ---------------- Sprawdzenie głosu (komunikat dla opiekuna) ---------------- */
