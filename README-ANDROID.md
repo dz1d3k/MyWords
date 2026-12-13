@@ -105,6 +105,18 @@ Na **ekranie logowania** (po wylogowaniu) jest przycisk **🔄 Sprawdź aktualiz
 3. Commit obu plików z `releases/` i wypchnięcie na `main`. Po ~1–10 min (GitHub Pages) telefony zobaczą nową wersję
    w „Sprawdź aktualizacje”.
 
+### Wydanie bez komputera (GitHub Actions, od 1.07)
+
+Wystarczy **podbić `APP_VERSION` w `version.js` i wypchnąć na `main`** (np. z Claude Code w przeglądarce / na telefonie).
+Workflow `.github/workflows/android-release.yml` sam zbuduje i podpisze APK, zapisze `releases/` i wypchnie je na `main`
+(ok. 5–10 min). Nie trzeba uruchamiać `npm run release:android` – a jeśli się go uruchomi lokalnie i wypchnie
+`releases/`, workflow zobaczy, że wersja jest już wydana, i nic nie zrobi.
+
+Klucz jest w **sekretach środowiska `release`** (Settings → Environments → release), dostępnych tylko dla gałęzi `main`:
+`ANDROID_KEYSTORE_BASE64` (plik .jks w base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Słownik nie wymaga wydania aplikacji – zmiana `dictionary/*.json` na `main` (obie wersje językowe, podbite
+`dictionaryVersion`) trafia do telefonów sama.
+
 Pliki są pod `https://dz1d3k.github.io/MyWords/releases/`. W repozytorium jest zawsze tylko najnowszy APK
 (każde wydanie podmienia `MeTalk.apk`; historia git rośnie o ok. 4 MB na wydanie).
 

@@ -1,0 +1,98 @@
+# Automatyczne wydanie aplikacji Android (bez komputera z kluczem).
+# Gdy na main zmieni się APP_VERSION w version.js (inna niż w releases/latest.json), GitHub:
+#   1. buduje i podpisuje APK stałym kluczem wydania (z zaszyfrowanych sekretów środowiska „release”),
+#   2. zapisuje releases/MeTalk.apk + releases/latest.json i wypycha je na main,
+#   3. GitHub Pages publikuje je – telefony widzą nową wersję w „Sprawdź aktualizacje”.
+#
+# Bezpieczeństwo klucza:
+# - sekrety są w środowisku „release”, dostępnym TYLKO dla gałęzi main (gałęzie claude/* i obce PR-y ich nie dostają),
+# - GitHub szyfruje sekrety i maskuje je w logach,
+# - plik klucza powstaje tylko w katalogu tymczasowym maszyny i jest kasowany na końcu (maszyna i tak znika),
+# - jedyne akcje z zewnątrz to oficjalne actions/*, przypięte do konkretnych commitów.
+name: Android release
+
+on:
+  push:
+    branches: [main]
+    paths: ['version.js']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Czy jest nowa wersja?
+        id: ver
+        run: |
+          v=$(sed -n "s/.*APP_VERSION *= *'\([0-9.]*\)'.*/\1/p" version.js)
+          prev=$(sed -n 's/.*"appVersion": *"\([0-9.]*\)".*/\1/p' releases/latest.json 2>/dev/null || true)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$v" = "$prev" ]; then echo "Wersja $v już wydana – nic do zrobienia."; echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.ver.outputs.new == 'true'
+        with:
+          node-version: 22
+
+      - name: Zależności (przed wgraniem klucza, bez skryptów instalacyjnych)
+        if: steps.ver.outputs.new == 'true'
+        run: npm ci --ignore-scripts
+
+      - name: Klucz wydania (tylko na czas budowania)
+        if: steps.ver.outputs.new == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Brak sekretów klucza w środowisku 'release' – patrz README-ANDROID.md"; exit 1
+          fi
+          umask 077
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/metalk-release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/metalk-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Budowanie podpisanego APK
+        if: steps.ver.outputs.new == 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          chmod +x android/gradlew
+          node scripts/release-android.mjs
+
+      - name: Usunięcie klucza
+        if: always()
+        run: rm -f android/keystore.properties "$RUNNER_TEMP/metalk-release.jks"
+
+      - name: Wypchnięcie wydania na main
+        if: steps.ver.outputs.new == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases/MeTalk.apk releases/latest.json
+          git commit -m "Release ${{ steps.ver.outputs.version }}: APK built by GitHub Actions"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Odświeżenie GitHub Pages (na wszelki wypadek)
+        if: steps.ver.outputs.new == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
