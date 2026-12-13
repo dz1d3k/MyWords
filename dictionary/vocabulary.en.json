@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "dictionaryVersion": "1.16",
+  "dictionaryVersion": "1.17",
   "language": "en-US",
   "categories": [
     {
@@ -1180,6 +1180,22 @@
           "emoji": "🏃",
           "text": "Chasing",
           "image": "images/gonitwa.svg"
+        },
+        {
+          "id": "sanki",
+          "emoji": "🛷",
+          "text": "Sledging"
+        },
+        {
+          "id": "zabawa-sniegiem",
+          "emoji": "⛄",
+          "text": "Playing in the snow"
+        },
+        {
+          "id": "dupolot",
+          "emoji": "🛷",
+          "text": "Snow saucer",
+          "image": "images/dupolot.svg"
         },
         {
           "id": "inna-zabawa",

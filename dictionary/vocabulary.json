@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "dictionaryVersion": "1.16",
+  "dictionaryVersion": "1.17",
   "language": "pl-PL",
   "categories": [
     {
@@ -1180,6 +1180,22 @@
           "emoji": "🏃",
           "text": "Gonitwa",
           "image": "images/gonitwa.svg"
+        },
+        {
+          "id": "sanki",
+          "emoji": "🛷",
+          "text": "Sanki"
+        },
+        {
+          "id": "zabawa-sniegiem",
+          "emoji": "⛄",
+          "text": "Zabawa śniegiem"
+        },
+        {
+          "id": "dupolot",
+          "emoji": "🛷",
+          "text": "Dupolot",
+          "image": "images/dupolot.svg"
         },
         {
           "id": "inna-zabawa",
