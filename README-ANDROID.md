@@ -61,7 +61,8 @@ npm run run:android      # albo: buduje i instaluje na podłączonym telefonie/e
 
 - `appId`: `pl.widera.metalk`, nazwa: **MeTalk** (identyfikatora nie zmieniaj po ustawieniu Device Ownera).
 - Orientacja zablokowana w pionie, pełny ekran (paski systemowe schowane – pojawiają się chwilowo po
-  przeciągnięciu od krawędzi), ekran nie gaśnie, gdy aplikacja jest na wierzchu.
+  przeciągnięciu od krawędzi). Ekran gaśnie po czasie ustawionym w telefonie (Ustawienia → Wyświetlacz →
+  Wygaszanie ekranu, np. 1–2 min) – także w kiosku; ponowne włączenie przyciskiem zasilania pokazuje MeTalk.
 - Wersja APK (`versionName`/`versionCode`) brana automatycznie z `version.js`.
 - Ikona i ekran startowy z logo MeTalk.
 - W aplikacji Android service worker przeglądarki jest wyłączony (wszystko jest w APK, działa offline).

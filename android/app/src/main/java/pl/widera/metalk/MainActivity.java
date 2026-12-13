@@ -1,7 +1,6 @@
 package pl.widera.metalk;
 
 import android.os.Bundle;
-import android.view.WindowManager;
 
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -11,7 +10,9 @@ import com.getcapacitor.BridgeActivity;
 
 /**
  * MeTalk – główna aktywność.
- * Etap 1: pełny ekran (immersive – ukryte paski systemowe), ekran nie gaśnie, gdy aplikacja jest aktywna.
+ * Etap 1: pełny ekran (immersive – ukryte paski systemowe).
+ * Ekran gaśnie po czasie ustawionym w telefonie (bez FLAG_KEEP_SCREEN_ON – w kiosku ekran świecił bez końca
+ * i szybko rozładowywał baterię).
  * Orientacja pionowa jest ustawiona w AndroidManifest.xml.
  */
 public class MainActivity extends BridgeActivity {
@@ -21,8 +22,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppUpdaterPlugin.class); // „Sprawdź aktualizacje” – pobranie i instalacja nowego APK
         registerPlugin(KioskPlugin.class);      // tryb kiosku (gdy MeTalk jest właścicielem urządzenia)
         super.onCreate(savedInstanceState);
-        // Ekran nie gaśnie, dopóki aplikacja jest na wierzchu.
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemBars();
     }
 
