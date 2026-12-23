@@ -59,7 +59,7 @@
         warnOnline: '⚠️ Dla opiekuna: polski głos działa tylko z internetem. Pobierz głos offline, żeby aplikacja mówiła zawsze.',
         language: '🌐 Język', version: 'Wersja aplikacji', dictVersion: 'słownik', settingsBtn: '⚙️ Ustawienia', settingsTitle: 'Ustawienia',
         voice: 'Głos', rate: 'Tempo', test: '🔊 Test', done: 'Gotowe',
-        voiceFemale: '👩 Głos żeński', voiceMale: '👨 Głos męski', voiceDefault: 'Głos domyślny telefonu',
+        voiceFemale: '👩 Głos żeński', voiceMale: '👨 Głos męski', voiceLowered: '(obniżony)', voiceRaised: '(podwyższony)', voiceDefault: 'Głos domyślny telefonu',
         kioskOn: '🔒 Włącz tryb kiosku', kioskOff: '🔓 Wyłącz tryb kiosku', kioskTitle: 'Tryb kiosku',
         kioskOffInstr: 'Aby wyłączyć tryb kiosku, wpisz cyframi liczbę:', kioskEnable: 'Włącz', kioskDisable: 'Wyłącz',
         kioskRelease: 'Zwolnij telefon z kiosku', kioskReleaseBtn: 'Zwolnij',
@@ -119,7 +119,7 @@
         warnOnline: '⚠️ For the caregiver: the English voice works only online. Download an offline voice so the app always speaks.',
         language: '🌐 Language', version: 'App version', dictVersion: 'dictionary', settingsBtn: '⚙️ Settings', settingsTitle: 'Settings',
         voice: 'Voice', rate: 'Speed', test: '🔊 Test', done: 'Done',
-        voiceFemale: '👩 Female voice', voiceMale: '👨 Male voice', voiceDefault: 'Phone default voice',
+        voiceFemale: '👩 Female voice', voiceMale: '👨 Male voice', voiceLowered: '(lowered)', voiceRaised: '(raised)', voiceDefault: 'Phone default voice',
         kioskOn: '🔒 Turn on kiosk mode', kioskOff: '🔓 Turn off kiosk mode', kioskTitle: 'Kiosk mode',
         kioskOffInstr: 'To turn off kiosk mode, type this number in digits:', kioskEnable: 'Turn on', kioskDisable: 'Turn off',
         kioskRelease: 'Release the phone from kiosk', kioskReleaseBtn: 'Release',
@@ -412,11 +412,18 @@
    * Silniki mowy nie podają płci głosu, więc rozpoznajemy ją po nazwie: kody głosów Google
    * (np. pl-pl-x-oda-local) i nazwy głosów Apple/Microsoft (np. Zosia, Krzysztof).
    * Kolejność na listach = pierwszeństwo przy wyborze; głos offline zawsze przed głosem z internetu. */
-  var FEMALE_VOICES = ['oda', 'afb', 'zfg', 'sfg', 'tpf', 'iob', 'iog', 'tpc',
-    'zosia', 'ewa', 'paulina', 'agnieszka', 'maja', 'samantha', 'ava', 'allison', 'susan', 'nicky', 'zoe',
-    'karen', 'moira', 'tessa', 'victoria', 'female'];
-  var MALE_VOICES = ['bmg', 'jmk', 'imk', 'iom', 'iol', 'tpd',
-    'krzysztof', 'jacek', 'adam', 'tom', 'alex', 'aaron', 'evan', 'daniel', 'male'];
+  var FEMALE_VOICES = ['oda', 'afb', 'zfg', 'sfg', 'tpf', 'iob', 'iog', 'tpc', 'gba', 'gbc', 'gbg', 'fis',
+    'zosia', 'ewa', 'paulina', 'agnieszka', 'maja', 'zofia', 'agata',
+    'samantha', 'ava', 'allison', 'susan', 'nicky', 'zoe', 'karen', 'moira', 'tessa', 'victoria', 'martha',
+    'catherine', 'shelley', 'aria', 'jenny', 'michelle', 'emma', 'ana', 'zira', 'hazel', 'libby', 'sonia', 'female'];
+  var MALE_VOICES = ['bmg', 'jmk', 'imk', 'iom', 'iol', 'tpd', 'gbb', 'gbd', 'rjs',
+    'krzysztof', 'jacek', 'adam', 'marek',
+    'tom', 'alex', 'aaron', 'evan', 'daniel', 'arthur', 'gordon', 'oliver', 'fred', 'reed',
+    'guy', 'eric', 'roger', 'christopher', 'andrew', 'brian', 'davis', 'ryan', 'david', 'mark', 'george', 'male'];
+  // Samsung: pl-PL-SMTf00 / en-US-SMTl01 (żeńskie), pl-PL-SMTm00 (męskie).
+  var SAMSUNG_FEMALE = /^smt[fl]$/, SAMSUNG_MALE = /^smtm$/;
+  // Gdy telefon nie ma głosu wybranej płci: ten sam głos, ale niżej (męski) albo wyżej (żeński).
+  var PITCH_MALE_SIM = 0.7, PITCH_FEMALE_SIM = 1.3;
   function genderKey() { return lang === 'pl' ? 'mojeSlowa.voiceGender' : 'mojeSlowa.voiceGender.' + lang; }
   function voiceTokens(v) { return (String(v.name || '') + ' ' + String(v.voiceURI || '')).toLowerCase().split(/[^a-z]+/); }
   function genderRank(v, names) {
@@ -430,6 +437,9 @@
   function voiceGender(v) {
     if (genderRank(v, FEMALE_VOICES) !== -1) return 'f';
     if (genderRank(v, MALE_VOICES) !== -1) return 'm';
+    var t = voiceTokens(v);
+    if (t.some(function (x) { return SAMSUNG_FEMALE.test(x); })) return 'f';
+    if (t.some(function (x) { return SAMSUNG_MALE.test(x); })) return 'm';
     return '';
   }
   function isOfflineVoice(v) { return v.localService !== false && !/network/i.test(String(v.voiceURI || '')); }
@@ -440,16 +450,31 @@
         (voiceScore(b) - voiceScore(a));
     })[0] || null;
   }
-  // Wybrana płeć: zapisana w Ustawieniach, a dla starszych ustawień – płeć dawniej wybranego głosu; domyślnie żeński.
-  function chosenGender(list) {
+  // Wybrana płeć: zapisana w Ustawieniach ('f', 'm' albo 'd' = głos domyślny telefonu), a dla starszych
+  // ustawień – płeć dawniej wybranego głosu; domyślnie żeński, a gdy telefon ma tylko męski – męski.
+  function savedGender() {
     var g = lsGet(genderKey());
+    return g === 'f' || g === 'm' || g === 'd' ? g : '';
+  }
+  function chosenGender(list) {
+    var g = savedGender();
     if (g === 'f' || g === 'm') return g;
     var uri = lsGet(voiceKey());
-    for (var i = 0; uri && i < list.length; i++) {
+    for (var i = 0; !g && uri && list && i < list.length; i++) {
       if (list[i].voiceURI === uri && voiceGender(list[i])) return voiceGender(list[i]);
     }
-    return 'f';
+    return list && !bestVoiceOf(list, 'f') && bestVoiceOf(list, 'm') ? 'm' : 'f';
   }
+  // Mnożnik wysokości głosu, gdy wybrana płeć nie ma prawdziwego głosu w telefonie (1 = bez zmian).
+  // Tylko po świadomym wyborze w Ustawieniach – głosu nierozpoznanego nie zmieniamy sami.
+  function genderPitch(list) {
+    var g = savedGender();
+    if (g !== 'f' && g !== 'm') return 1;
+    if (list && bestVoiceOf(list, g)) return 1;
+    if (g === 'm') return PITCH_MALE_SIM;
+    return list && bestVoiceOf(list, 'm') ? PITCH_FEMALE_SIM : 1; // nierozpoznany głos domyślny zostaje jak jest
+  }
+  function speechPitch(list) { return Math.max(0.1, Math.min(2, pitch() * genderPitch(list))); }
   // Głos do mówienia z listy głosów języka; null = domyślny głos silnika.
   function genderVoice(list) {
     if (!list || !list.length) return null;
@@ -483,7 +508,7 @@
     u.lang = (vocab && vocab.language) || L().speech;
     u.rate = rate();
     u.volume = volume();
-    u.pitch = pitch();
+    u.pitch = speechPitch(langVoices());
     var v = chosenVoice();
     if (v) u.voice = v;
     return u;
@@ -495,7 +520,7 @@
       speechInfo = { last: text, started: false, error: '', retried: false };
       TTS().speak(text, {
         lang: (vocab && vocab.language) || L().speech,
-        rate: rate(), pitch: pitch(), volume: volume(),
+        rate: rate(), pitch: speechPitch(nativeVoiceCache[lang]), volume: volume(),
         voiceURI: nativeVoiceURI()
       }).then(function () { speechInfo.started = true; })
         .catch(function (e) { speechInfo.error = String(e && e.message || e); });
@@ -962,8 +987,9 @@
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
   /* ---------------- Ustawienia głosu ---------------- */
-  // Ustawienia: tylko „Głos żeński” / „Głos męski” (ta płeć, dla której telefon ma głos).
-  // Gdy telefon ma głosy, ale żadnego nie rozpoznamy – jedna opcja „Głos domyślny telefonu”.
+  // Ustawienia: zawsze „Głos żeński” i „Głos męski”. Płeć bez prawdziwego głosu w telefonie jest udawana
+  // zmianą wysokości tego samego głosu – z dopiskiem „(obniżony)” / „(podwyższony)”.
+  // Gdy żadnego głosu nie rozpoznamy, zamiast żeńskiego jest „Głos domyślny telefonu” (nie wiemy, jaki jest).
   function renderGenderList(list, emptyMsg) {
     clear(el.voiceList);
     if (!list.length) {
@@ -971,12 +997,15 @@
       p.className = 'none';
       p.textContent = emptyMsg;
       el.voiceList.appendChild(p);
-      return;
+      if (!synth && !nativeTTS()) return; // bez mowy w ogóle – nie ma czego wybierać
     }
-    var options = [['f', ui('voiceFemale')], ['m', ui('voiceMale')]].filter(function (o) { return bestVoiceOf(list, o[0]); });
-    if (!options.length) options = [['', ui('voiceDefault')]];
-    var current = genderVoice(list);
-    var currentG = current ? voiceGender(current) : '';
+    var hasF = !!bestVoiceOf(list, 'f'), hasM = !!bestVoiceOf(list, 'm');
+    var options = [
+      hasF ? ['f', ui('voiceFemale')] : hasM ? ['f', ui('voiceFemale') + ' ' + ui('voiceRaised')] : ['d', ui('voiceDefault')],
+      ['m', ui('voiceMale') + (hasM ? '' : ' ' + ui('voiceLowered'))]
+    ];
+    var currentG = chosenGender(list);
+    if (!hasF && !hasM && currentG !== 'm') currentG = 'd';
     options.forEach(function (o) {
       var label = document.createElement('label');
       var input = document.createElement('input');
@@ -985,7 +1014,6 @@
       input.value = o[0];
       input.checked = o[0] === currentG;
       input.addEventListener('change', function () {
-        if (!o[0]) return;
         lsSet(genderKey(), o[0]);
         speak(ui('hello'));
       });

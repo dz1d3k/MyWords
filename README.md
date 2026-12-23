@@ -54,7 +54,11 @@ początkowego wygląda jak zwykła aplikacja i działa także bez internetu.
   i w Ulubionych. W trybie edycji widać samą kolejność (bez ulubionych na górze); kolejność zapisuje się dla
   każdego użytkownika osobno.
 - **⚙️ Ustawienia** (tylko na ekranie logowania, dla wybranego użytkownika): **głos żeński albo męski** (aplikacja sama bierze
-  najlepszy głos tej płci, który działa bez internetu), tempo, głośność, wysokość głosu, test.
+  najlepszy głos tej płci, który działa bez internetu), język, tempo, głośność, wysokość głosu, test.
+  **👨 Głos męski** jest zawsze do wyboru. Gdy telefon nie ma męskiego głosu w danym języku, aplikacja obniża
+  ten głos, który jest (dopisek „(obniżony)”) – brzmi sztuczniej niż prawdziwy męski głos. Prawdziwy męski głos
+  na Androidzie: Ustawienia telefonu → Zamiana tekstu na mowę → silnik Google → Zainstaluj dane głosowe → Polski
+  (głosy męskie to zwykle „Głos II” i „Głos IV”). Aplikacja rozpoznaje głosy Google, Samsung, Apple i Microsoft.
 
 ## Instalacja na iPhonie
 
