@@ -58,7 +58,7 @@ początkowego wygląda jak zwykła aplikacja i działa także bez internetu.
   **👨 Głos męski** jest zawsze do wyboru. Gdy telefon nie ma męskiego głosu w danym języku, aplikacja obniża
   ten głos, który jest (dopisek „(obniżony)”) – brzmi sztuczniej niż prawdziwy męski głos. Prawdziwy męski głos
   na Androidzie: Ustawienia telefonu → Zamiana tekstu na mowę → silnik Google → Zainstaluj dane głosowe → Polski
-  (głosy męskie to zwykle „Głos II” i „Głos IV”). Aplikacja rozpoznaje głosy Google, Samsung, Apple i Microsoft.
+  (tam można odsłuchać głosy – część z nich jest męska). Aplikacja rozpoznaje głosy Google, Samsung, Apple i Microsoft.
 
 ## Instalacja na iPhonie
 
