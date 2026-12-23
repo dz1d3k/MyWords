@@ -78,7 +78,9 @@ silnik Google → zainstaluj dane głosowe dla języka polskiego.
 
 ## Języki
 
-Na górze ekranu startowego jest lista **🌐 Język**: 🇵🇱 Polski albo 🇺🇸 English. Zmienia słowa, napisy i głos.
+Język zmienia się w **⚙️ Ustawieniach** (ekran logowania → wybierz użytkownika → Ustawienia → **🌐 Język**):
+🇵🇱 Polski albo 🇺🇸 English. Zmienia słowa, napisy i głos tego użytkownika; napisy i lista głosów zmieniają się od razu,
+słowa – po zalogowaniu. Na ekranie startowym nie ma wyboru języka, żeby dziecko nie przełączyło go przypadkiem.
 Wybór jest zapamiętywany. Głos w Ustawieniach wybiera się osobno dla każdego języka.
 
 Słowa angielskie są w `dictionary/vocabulary.en.json` (ten sam format, `"language": "en-US"`, te same `id` kategorii i obrazki).
@@ -143,7 +145,7 @@ Format pliku słów:
 - **Wersja aplikacji** – `version.js` (np. `'0.19'` → `'0.20'`). Podbijasz ją **tylko** przy zmianie kodu
   lub wyglądu aplikacji (pliki poza folderem `dictionary/`).
 
-Obie wersje widać na ekranie startowym pod wyborem języka – tak sprawdzisz, czy telefon ma już nowość.
+Obie wersje widać na dole ekranu logowania – tak sprawdzisz, czy telefon ma już nowość.
 
 - Nowy **słownik** (słowa, obrazki) pojawia się przy **najbliższym** otwarciu aplikacji z internetem.
   Bez internetu aplikacja używa ostatnio pobranego słownika.

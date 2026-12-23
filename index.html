@@ -149,10 +149,6 @@
   </dialog>
 
   <div id="lang-wrap" class="lang-wrap">
-    <label class="lang-label">
-      <span data-i18n="language">🌐 Język</span>
-      <select id="lang" class="lang-select"></select>
-    </label>
     <!-- Komunikat dla opiekuna, gdy telefon nie ma głosu w wybranym języku -->
     <div id="voice-warning" class="voice-warning" hidden>
       <p id="voice-warning-text"></p>
@@ -168,6 +164,11 @@
   <dialog id="settings" class="settings">
     <form method="dialog" class="settings-inner">
       <h2 data-i18n="settingsTitle">Ustawienia</h2>
+      <!-- Język tylko w Ustawieniach (za ekranem logowania) – dziecko nie przełączy go przypadkiem. -->
+      <label class="lang-label">
+        <span data-i18n="language">🌐 Język</span>
+        <select id="lang" class="lang-select"></select>
+      </label>
       <fieldset>
         <legend data-i18n="voice">Głos</legend>
         <div id="voice-list" class="voice-list"></div>

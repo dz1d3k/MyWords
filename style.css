@@ -386,7 +386,7 @@ legend { font-weight: 700; font-size: 18px; margin-bottom: 8px; }
 }
 
 /* Wybór języka – tylko na ekranie startowym, nad kafelkami */
-.lang-wrap { padding: 12px 12px 0; }
+.lang-wrap { padding: 0 12px; } /* tylko komunikat o głosie; wybór języka jest w Ustawieniach */
 .lang-wrap[hidden] { display: none; }
 .lang-label {
   display: flex;

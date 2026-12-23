@@ -1046,6 +1046,7 @@
       lang = LANGS[lsGet(LS_LANG)] ? lsGet(LS_LANG) : 'pl';
       applyUi();
     }
+    el.langSelect.value = lang;
     refreshVoices();
     renderVoiceList();
     syncRate();
@@ -1578,15 +1579,18 @@
     el.langSelect.appendChild(o);
   });
   el.langSelect.value = lang;
+  // Zmiana języka w Ustawieniach (otwieranych z ekranu logowania dla wybranego użytkownika):
+  // zapis dla tego użytkownika, teksty i lista głosów od razu w nowym języku; słowa – po zalogowaniu.
   el.langSelect.addEventListener('change', function () {
-    if (!LANGS[el.langSelect.value] || el.langSelect.value === lang) return;
+    if (!LANGS[el.langSelect.value] || el.langSelect.value === lang || !currentUser) return;
     lang = el.langSelect.value;
     lsSet(LS_LANG, lang);
-    vocab = null;
-    loadStrip();
+    if (settingsLoggedOut) settingsLoggedOut.lang = lang; // ekran logowania zostaje w nowym języku
     applyUi();
-    render();
-    loadVocab(function () { speak(ui('langSpoken')); });
+    refreshVoices();
+    renderVoiceList();
+    showDiag();
+    speak(ui('langSpoken'));
   });
 
   // Przewijanie do elementu (np. focus, czytnik ekranu) nie chowa go pod przyklejonym nagłówkiem.
